@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SMP Negeri 1 Ciberem</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#dff3ff}
+
+/* HEADER */
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#0b3d91;
+ padding:15px 40px;
+}
+
+.header h1{
+ color:black;
+ margin:0;
+ font-size:28px;
+}
+
+/* ✅ FIX LOGO BIAR TIDAK GEPENG */
+.header img{
+ height:60px;     /* atur tinggi saja */
+ width:auto;      /* jaga rasio */
+ object-fit:contain;
+}
+
+.container{display:flex;padding:20px;gap:20px}
+.content{width:70%}
+.sidebar{width:30%}
+
+.card{
+ background:#cceeff;
+ padding:15px;
+ margin-bottom:15px;
+ border-radius:15px
+}
+
+button{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:none;
+ background:#5bbcff;
+ color:white;
+ border-radius:10px;
+ cursor:pointer
+}
+
+.section{display:none;margin-top:10px}
+input{width:100%;padding:8px;margin:5px 0;border-radius:8px}
+
+.success{color:green;font-weight:bold}
+.error{color:red;font-weight:bold}
+</style>
+
+<script>
+function toggleSection(id){
+ let s=document.getElementById(id);
+ s.style.display=(s.style.display==='block')?'none':'block';
+}
+
+function formatDate(date){
+ let d=new Date(date);
+ let day=String(d.getDate()).padStart(2,'0');
+ let month=String(d.getMonth()+1).padStart(2,'0');
+ let year=d.getFullYear();
+ return day+'/'+month+'/'+year;
+}
+
+let paidList=[];
+let unpaidList=[];
+
+function addStudent(){
+ let name=nameInput.value;
+ let dob=dobInput.value;
+ let addr=addrInput.value;
+
+ let kk=document.getElementById('kk').files[0];
+ let ibu=document.getElementById('ibu').files[0];
+ let bapak=document.getElementById('bapak').files[0];
+ let akta=document.getElementById('akta').files[0];
+
+ if(!name || !dob || !addr){
+  alert('Please fill all data');
+  return;
+ }
+
+ if(!kk || !ibu || !bapak || !akta){
+  alert('Upload all documents');
+  return;
+ }
+
+ let data=name+' - '+formatDate(dob)+' - '+addr;
+
+ unpaidList.push(data);
+
+ renderList();
+ alert('Success Register (Unpaid)');
+
+ nameInput.value='';
+ dobInput.value='';
+ addrInput.value='';
+ kk.value='';
+ ibu.value='';
+ bapak.value='';
+ akta.value='';
+
+ document.getElementById('reg').style.display='none';
+}
+
+function checkData(){
+ let name=p_name.value;
+ let dob=p_dob.value;
+ let addr=p_addr.value;
+
+ let data=name+' - '+formatDate(dob)+' - '+addr;
+
+ let allData=[...getDefaultPaid(),...getDefaultUnpaid(),...paidList,...unpaidList];
+
+ if(allData.includes(data)){
+  checkResult.innerHTML="✔ Data found";
+  checkResult.className="success";
+  payBtn.style.display='block';
+ }else{
+  checkResult.innerHTML="✖ Data not found";
+  checkResult.className="error";
+  payBtn.style.display='none';
+ }
+}
+
+function submitPayment(){
+ let name=p_name.value;
+ let dob=p_dob.value;
+ let addr=p_addr.value;
+ let proof=document.getElementById('proof').files[0];
+
+ if(!proof){
+  alert('Upload payment proof');
+  return;
+ }
+
+ let data=name+' - '+formatDate(dob)+' - '+addr;
+
+ paidList.push(data);
+ unpaidList = unpaidList.filter(d => d !== data);
+
+ renderList();
+ alert('Payment Success');
+
+ p_name.value='';
+ p_dob.value='';
+ p_addr.value='';
+ proof.value='';
+ checkResult.innerHTML='';
+ payBtn.style.display='none';
+
+ document.getElementById('payment').style.display='none';
+}
+
+function getDefaultPaid(){
+ return [
+ 'Ahmad - 01/01/2010 - Jakarta',
+ 'Budi - 02/02/2010 - Bandung',
+ 'Citra - 03/03/2010 - Bogor',
+ 'Dina - 04/04/2010 - Depok',
+ 'Eko - 05/05/2010 - Bekasi',
+ 'Fajar - 06/06/2010 - Tangerang',
+ 'Gita - 07/07/2010 - Solo',
+ 'Hadi - 08/08/2010 - Semarang',
+ 'Intan - 09/09/2010 - Surabaya',
+ 'Joko - 10/10/2010 - Malang'
+ ];
+}
+
+function getDefaultUnpaid(){
+ return [
+ 'Ani - 01/01/2010 - Jakarta',
+ 'Bayu - 02/02/2010 - Bandung',
+ 'Caca - 03/03/2010 - Bogor',
+ 'Dodi - 04/04/2010 - Depok',
+ 'Evi - 05/05/2010 - Bekasi',
+ 'Farah - 06/06/2010 - Tangerang',
+ 'Galih - 07/07/2010 - Solo',
+ 'Hana - 08/08/2010 - Semarang',
+ 'Indra - 09/09/2010 - Surabaya',
+ 'Jihan - 10/10/2010 - Malang',
+ 'Kiki - 11/11/2010 - Bali',
+ 'Lina - 12/12/2010 - Medan',
+ 'Miko - 13/01/2010 - Aceh',
+ 'Nina - 14/02/2010 - Padang',
+ 'Oki - 15/03/2010 - Lampung'
+ ];
+}
+
+function renderList(){
+ let allPaid=[...getDefaultPaid(),...paidList];
+ let allUnpaid=[...getDefaultUnpaid(),...unpaidList];
+
+ paidListEl.innerHTML='';
+ unpaidListEl.innerHTML='';
+
+ allPaid.forEach(d=>{
+  paidListEl.innerHTML+=`<li>${d}</li>`;
+ });
+
+ allUnpaid.forEach(d=>{
+  unpaidListEl.innerHTML+=`<li>${d}</li>`;
+ });
+}
+
+window.onload=renderList;
+</script>
+</head>
+
+<body>
+
+<div class="header"> 
+<h1>SMP Negeri 1 Ciberem</h1> 
+<img src="logo.png" alt="Logo Sekolah"> 
+</div>
+
+<div class="container">
+
+<div class="content">
+
+<div class="card">
+<button onclick="toggleSection('reg')">Register</button>
+<div id="reg" class="section">
+
+<h3>Registration Time: 1 - 20 May 2026</h3>
+
+<input type="text" id="nameInput" placeholder="Name">
+<input type="date" id="dobInput">
+<input type="text" id="addrInput" placeholder="Address">
+
+<p>Family Card</p><input type="file" id="kk">
+<p>Mother ID</p><input type="file" id="ibu">
+<p>Father ID</p><input type="file" id="bapak">
+<p>Birth Certificate</p><input type="file" id="akta">
+
+<button onclick="addStudent()">Register</button>
+
+</div>
+</div>
+
+<div class="card">
+<button onclick="toggleSection('payment')">Payment</button>
+<div id="payment" class="section">
+
+<input type="text" id="p_name" placeholder="Name">
+<input type="date" id="p_dob">
+<input type="text" id="p_addr" placeholder="Address">
+
+<button onclick="checkData()">Check Data</button>
+<p id="checkResult"></p>
+
+<p>Upload Proof</p>
+<input type="file" id="proof">
+
+<button id="payBtn" onclick="submitPayment()" style="display:none;">Pay</button>
+
+</div>
+</div>
+
+<div class="card">
+<button onclick="toggleSection('paid')">Paid</button>
+<div id="paid" class="section">
+<ol id="paidListEl"></ol>
+</div>
+</div>
+
+<div class="card">
+<button onclick="toggleSection('unpaid')">Unpaid</button>
+<div id="unpaid" class="section">
+<ol id="unpaidListEl"></ol>
+</div>
+</div>
+
+</div>
+
+<div class="sidebar">
+<div class="card"></div>
+</div>
+
+</div>
+
+</body>
+</html>
